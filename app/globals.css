@@ -430,5 +430,9 @@
   [data-anim][data-out] { opacity: 1 !important; transform: none !important; }
 }
 
-/* view-transition theme reveal */
+/* view-transition theme reveal (lib/theme-wipe.ts). Whatever moves is lifted out of the
+   screenshot and stays live: no cross-fade, no move, and its stale old capture is hidden. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(*.live) { animation-duration: 0s; }
+::view-transition-old(*.live) { display: none; }
+::view-transition-new(*.live) { animation: none; mix-blend-mode: normal; }

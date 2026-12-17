@@ -40,7 +40,7 @@ function Group() {
 /* The track is duplicated so the translateX(-50%) loop is seamless. */
 export function Marquee() {
   return (
-    <div aria-hidden="true" className="marquee">
+    <div aria-hidden="true" className="marquee" data-live="clone">
       <div className="marquee__track">
         <Group />
         <Group />

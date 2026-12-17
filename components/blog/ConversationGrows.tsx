@@ -90,6 +90,7 @@ export function ConversationGrows() {
   useDiagram(ref, LOOP, 8000, draw);
   return (
     <canvas
+      data-live="canvas"
       ref={ref}
       role="img"
       aria-label="The conversation as a list of messages. Call 1 sends the system and user messages. The model replies with two tool calls, check_stock and get_price, and the code adds their results, 12 in stock and 7.00 AED. Call 2 sends all five messages, and the model answers in text: 12 bottles, 7.00 AED each."

@@ -100,6 +100,7 @@ export function WorkflowVsAgent() {
   useDiagram(ref, LOOP, 7600, draw);
   return (
     <canvas
+      data-live="canvas"
       ref={ref}
       role="img"
       aria-label="Top, a workflow: check_stock, then get_price, then the LLM reply, in the same order every run. Bottom, an agent: the LLM chooses between check_stock, get_price and answering. On one run it picks get_price first, on the next check_stock first, and it answers when it has both."

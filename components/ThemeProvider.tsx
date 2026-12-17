@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { wipeTheme } from "@/lib/theme-wipe";
 
 export type Theme = "dark" | "light";
 const STORAGE_KEY = "mk-theme";
@@ -31,19 +32,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback((e?: MouseEvent<HTMLElement>) => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     const apply = () => writeTheme(next);
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches || !e) return apply();
+    if (!e || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    // The new theme grows as a circle from the toggle, with everything that moves kept moving.
     const r = e.currentTarget.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const t = doc.startViewTransition(apply);
-    t.ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
-      );
-    });
+    if (!wipeTheme(theme, apply, r.left + r.width / 2, r.top + r.height / 2)) apply();
   }, [theme]);
 
   return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;

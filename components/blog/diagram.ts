@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { paintWiped } from "@/lib/theme-wipe";
 
 /*
  * Shared plumbing for the canvas diagrams in posts. Acta's diagram rules: one
@@ -27,9 +28,8 @@ export const quad = (a: Pt, c: Pt, b: Pt, u: number): Pt => ({
 export type BoxState = "idle" | "active" | "lit";
 
 /** Drawing helpers bound to one frame: the page colours and the mono family are read at paint time. */
-export function pen(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement) {
+export function pen(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, v: (name: string) => string) {
   const cs = getComputedStyle(cv);
-  const v = (n: string) => cs.getPropertyValue(n).trim();
   const C = { ink: v("--ink"), soft: v("--ink-soft"), muted: v("--muted"), faint: v("--faint"), rule: v("--rule"), raised: v("--raised"), bg: v("--bg") };
   const family = cs.fontFamily;
   // The canvas's own font-size is the blog's fluid micro size, so labels grow with the text on wide screens.
@@ -140,7 +140,7 @@ export function useDiagram(
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      draw(pen(ctx, cv), ctx, w, h, t);
+      paintWiped(ctx, cv, (token) => draw(pen(ctx, cv, token), ctx, w, h, t));
     };
 
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {

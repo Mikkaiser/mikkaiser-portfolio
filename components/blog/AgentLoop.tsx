@@ -100,6 +100,7 @@ export function AgentLoop() {
   useDiagram(ref, LOOP, 9500, draw);
   return (
     <canvas
+      data-live="canvas"
       ref={ref}
       role="img"
       aria-label="Top: a question goes to the LLM and one answer comes back, after one call. Bottom: the agent sends the question to the LLM, which calls a tool, gets the result back and calls the model again, twice, before the final answer goes out after three calls."

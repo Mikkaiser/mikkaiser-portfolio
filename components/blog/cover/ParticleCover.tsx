@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onWipeFrame, paintWiped } from "@/lib/theme-wipe";
 import { field, glow, PULSE_MS, STAR_TINTS, STILL_HEAD, twinkle, type CoverShape, type Field } from "./field";
 
 const SPRING = 22;
@@ -110,7 +111,13 @@ export function ParticleCover({ shape, kind }: { shape: CoverShape; kind: "cover
       const ctx = cv.getContext("2d");
       if (!ctx || !f) return;
       ctx.clearRect(0, 0, w, h);
-      const ink = getComputedStyle(cv).getPropertyValue("--ink").trim();
+      // During a theme switch this runs twice, once per palette, either side of the circle.
+      paintWiped(ctx, cv, (token) => paintWith(token("--ink"), head, t, mix));
+    };
+
+    const paintWith = (ink: string, head: number, t: number, mix: number) => {
+      const ctx = cv.getContext("2d");
+      if (!ctx || !f) return;
       // A light ink means the dark theme, where the stars take their pale tints.
       const dark = parseInt(ink.slice(1, 3), 16) > 128;
       const S = f.seeds.length;
@@ -301,11 +308,13 @@ export function ParticleCover({ shape, kind }: { shape: CoverShape; kind: "cover
     // A card at rest still follows a theme switch.
     const mo = new MutationObserver(() => { if (!running) paint(STILL_HEAD, 0); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    const offWipe = onWipeFrame(() => { if (!running && ready) paint(STILL_HEAD, 0); });
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       mo.disconnect();
+      offWipe();
       host.removeEventListener("pointerenter", onEnter);
       host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("pointermove", onMove);
@@ -316,5 +325,5 @@ export function ParticleCover({ shape, kind }: { shape: CoverShape; kind: "cover
     };
   }, [shape, kind]);
 
-  return <canvas ref={ref} className={kind === "cover" ? "cover__canvas" : "postcard__canvas"} aria-hidden="true" />;
+  return <canvas ref={ref} className={kind === "cover" ? "cover__canvas" : "postcard__canvas"} aria-hidden="true" data-live="canvas" />;
 }
